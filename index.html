@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini SIAG Académique — BNMP, KPI, TRS, ABC/EOQ, Achats</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --panel:#ffffff;
+      --panel-2:#f8fafc;
+      --text:#172033;
+      --muted:#64748b;
+      --border:#dbe3ee;
+      --primary:#1d4ed8;
+      --primary-2:#2563eb;
+      --success:#15803d;
+      --warning:#b45309;
+      --danger:#b91c1c;
+      --shadow:0 10px 24px rgba(15,23,42,.08);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .app{
+      max-width:1400px;
+      margin:0 auto;
+      padding:20px;
+    }
+    .topbar{
+      background:linear-gradient(135deg,#0f172a,#1e3a8a);
+      color:#fff;
+      border-radius:22px;
+      padding:22px;
+      box-shadow:var(--shadow);
+      margin-bottom:18px;
+    }
+    .topbar h1{
+      margin:0 0 8px 0;
+      font-size:28px;
+    }
+    .topbar p{
+      margin:0;
+      color:#dbeafe;
+      line-height:1.5;
+    }
+    .topbar-meta{
+      margin-top:14px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .chip{
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.18);
+      color:#fff;
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:13px;
+    }
+
+    .nav{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:18px;
+      position:sticky;
+      top:0;
+      z-index:10;
+      background:rgba(244,247,251,.95);
+      backdrop-filter:blur(8px);
+      padding:10px 0;
+    }
+    .nav a{
+      text-decoration:none;
+      color:var(--text);
+      background:#fff;
+      border:1px solid var(--border);
+      padding:10px 14px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:14px;
+    }
+    .nav a:hover{border-color:var(--primary); color:var(--primary)}
+
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:18px;
+    }
+
+    .section{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+      margin-bottom:18px;
+    }
+    .section h2{
+      margin:0 0 8px 0;
+      font-size:24px;
+    }
+    .section .subtitle{
+      color:var(--muted);
+      margin-bottom:16px;
+      line-height:1.5;
+    }
+
+    .grid{
+      display:grid;
+      gap:16px;
+    }
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media (max-width:1100px){
+      .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+    }
+
+    .card{
+      background:var(--panel-2);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:16px;
+    }
+    .card h3{
+      margin:0 0 10px 0;
+      font-size:18px;
+    }
+    .metric{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .metric .label{
+      font-size:13px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      font-weight:700;
+    }
+    .metric .value{
+      font-size:28px;
+      font-weight:800;
+    }
+    .metric small{color:var(--muted)}
+
+    .status{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      border:1px solid transparent;
+      white-space:nowrap;
+    }
+    .status-ok{background:#ecfdf5;color:var(--success);border-color:#bbf7d0}
+    .status-warn{background:#fff7ed;color:var(--warning);border-color:#fed7aa}
+    .status-danger{background:#fef2f2;color:var(--danger);border-color:#fecaca}
+    .status-info{background:#eff6ff;color:var(--primary);border-color:#bfdbfe}
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:12px;
+    }
+    @media (max-width:1100px){
+      .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media (max-width:700px){
+      .form-grid{grid-template-columns:1fr}
+    }
+
+    label{
+      display:block;
+      font-size:13px;
+      color:var(--muted);
+      font-weight:700;
+      margin-bottom:6px;
+    }
+    input, select, textarea{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #cbd5e1;
+      border-radius:10px;
+      background:#fff;
+      color:var(--text);
+      font-size:14px;
+    }
+    textarea{min-height:90px; resize:vertical}
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:14px;
+    }
+    button{
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      font-weight:700;
+      cursor:pointer;
+      background:var(--primary);
+      color:#fff;
+    }
+    button:hover{background:var(--primary-2)}
+    button.secondary{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+    button.success{background:var(--success)}
+    button.warning{background:var(--warning)}
+    button.danger{background:var(--danger)}
+    button.small{
+      padding:7px 10px;
+      font-size:12px;
+      border-radius:8px;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:900px;
+    }
+    th, td{
+      padding:12px 10px;
+      border-bottom:1px solid #e5edf6;
+      text-align:left;
+      vertical-align:top;
+      font-size:14px;
+    }
+    th{
+      background:#f8fafc;
+      color:#334155;
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+    tr:hover td{background:#fcfdff}
+    .num{text-align:right}
+    .muted{color:var(--muted)}
+    .empty{
+      color:var(--muted);
+      padding:18px;
+      text-align:center;
+      background:#fff;
+    }
+
+    .lane-board{
+      display:grid;
+      gap:14px;
+    }
+    .lane-group{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+      background:#fff;
+    }
+    .lane-title{
+      margin:0 0 12px 0;
+      font-size:18px;
+    }
+    .swimlane-grid{
+      display:grid;
+      grid-template-columns:180px 1fr;
+      gap:12px;
+      align-items:start;
+    }
+    @media (max-width:900px){
+      .swimlane-grid{grid-template-columns:1fr}
+    }
+    .actor{
+      border-radius:12px;
+      background:#eff6ff;
+      border:1px solid #bfdbfe;
+      padding:12px;
+      font-weight:800;
+      color:#1e3a8a;
+    }
+    .flow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+    .step{
+      min-width:160px;
+      max-width:220px;
+      background:#f8fafc;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px;
+      line-height:1.4;
+      font-size:13px;
+    }
+    .arrow{
+      font-weight:800;
+      color:var(--muted);
+      font-size:18px;
+    }
+    .decision{
+      border:1px dashed #f59e0b;
+      background:#fffbeb;
+    }
+
+    .gauge{
+      height:14px;
+      background:#e2e8f0;
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:10px;
+    }
+    .gauge > span{
+      display:block;
+      height:100%;
+      background:linear-gradient(90deg,#2563eb,#1d4ed8);
+      border-radius:999px;
+    }
+
+    .legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:8px;
+    }
+    .legend span{
+      font-size:12px;
+      color:var(--muted);
+      background:#f8fafc;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:6px 10px;
+    }
+
+    .footer-note{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.5;
+      margin-top:8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <h1>Mini SIAG Académique</h1>
+      <p>
+        Version légère de remise couvrant BNMP, workflow UML simplifié, KPI, TRS pédagogique,
+        segmentation ABC/EOQ et workflow achats avec garde-fous.
+      </p>
+      <div class="topbar-meta">
+        <span class="chip">Architecture : HTML + CSS + JS seul</span>
+        <span class="chip">Mode : démonstration académique</span>
+        <span class="chip" id="buildInfo">Build : ACAD-1.0.0</span>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#articles">Articles</a>
+      <a href="#processus">Processus</a>
+      <a href="#trs">TRS</a>
+      <a href="#abc">ABC / EOQ</a>
+      <a href="#achats">Achats</a>
+      <a href="#journal">Journal</a>
+    </nav>
+
+    <div class="toolbar">
+      <button onclick="resetDemoData()">Régénérer les données démo</button>
+      <button class="secondary" onclick="seedMessagesFromBNMP()">Recalculer BNMP / Messages</button>
+    </div>
+
+    <section class="section" id="dashboard">
+      <h2>Dashboard KPI</h2>
+      <div class="subtitle">
+        Vue synthèse pour démontrer le pilotage : ruptures, couverture, taux de service interne,
+        messages BNMP et PO ouvertes.
+      </div>
+
+      <div class="grid grid-4" id="kpiCards"></div>
+
+      <div class="grid grid-2" style="margin-top:16px;">
+        <div class="card">
+          <h3>Alertes BNMP prioritaires</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Net</th>
+                  <th>Seuil</th>
+                  <th>Statut</th>
+                  <th>Qté suggérée</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardAlertsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Résumé achats</h3>
+          <div class="grid grid-2">
+            <div class="metric">
+              <span class="label">Messages actifs</span>
+              <span class="value" id="dashMessages">0</span>
+              <small>Demandes d'achat générées par BNMP</small>
+            </div>
+            <div class="metric">
+              <span class="label">PO ouvertes</span>
+              <span class="value" id="dashOpenPO">0</span>
+              <small>Brouillon / Ouverte</small>
+            </div>
+            <div class="metric">
+              <span class="label">SKU à commander</span>
+              <span class="value" id="dashNeedOrder">0</span>
+              <small>Net inférieur au seuil minimal</small>
+            </div>
+            <div class="metric">
+              <span class="label">Ruptures nettes</span>
+              <span class="value" id="dashNegativeNet">0</span>
+              <small>Articles avec Net &lt; 0</small>
+            </div>
+          </div>
+          <p class="footer-note">
+            Démonstration attendue : montrer qu’un article avec net insuffisant apparaît à la fois
+            dans le dashboard, dans les messages BNMP et dans le workflow achats.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="articles">
+      <h2>Articles</h2>
+      <div class="subtitle">
+        CRUD simple des SKU. Le Net disponible est calculé automatiquement selon :
+        <strong>Net = stock_physique + transit − réservé</strong>.
+        Si <strong>Net &lt; seuil_min</strong>, le statut devient <strong>À commander</strong>
+        et un message d’achat est généré.
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <h3>Ajouter / Modifier un article</h3>
+        <form id="articleForm">
+          <div class="form-grid">
+            <div>
+              <label for="sku">SKU</label>
+              <input id="sku" required />
+            </div>
+            <div>
+              <label for="stockPhysique">Stock physique</label>
+              <input id="stockPhysique" type="number" step="0.01" required />
+            </div>
+            <div>
+              <label for="transit">Transit</label>
+              <input id="transit" type="number" step="0.01" required />
+            </div>
+            <div>
+              <label for="reserve">Réservé</label>
+              <input id="reserve" type="number" step="0.01" required />
+            </div>
+            <div>
+              <label for="seuilMin">Seuil min</label>
+              <input id="seuilMin" type="number" step="0.01" required />
+            </div>
+            <div>
+              <label for="coutUnitaire">Coût unitaire</label>
+              <input id="coutUnitaire" type="number" step="0.01" required />
+            </div>
+            <div>
+              <label for="demandeAnnuelle">Demande annuelle (D)</label>
+              <input id="demandeAnnuelle" type="number" step="0.01" required />
+            </div>
+            <div>
+              <label for="consoJour">Consommation journalière</label>
+              <input id="consoJour" type="number" step="0.01" required />
+            </div>
+            <div>
+              <label for="fournisseur">Fournisseur</label>
+              <input id="fournisseur" required />
+            </div>
+            <div>
+              <label for="coutCommande">Coût de commande (S)</label>
+              <input id="coutCommande" type="number" step="0.01" required />
+            </div>
+            <div>
+              <label for="coutPossession">Coût de possession (H)</label>
+              <input id="coutPossession" type="number" step="0.01" required />
+            </div>
+            <div>
+              <label for="margeSecurite">Marge suggérée</label>
+              <input id="margeSecurite" type="number" step="0.01" value="5" required />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit">Enregistrer</button>
+            <button type="button" class="secondary" onclick="cancelEdit()">Annuler modification</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Stock</th>
+              <th>Transit</th>
+              <th>Réservé</th>
+              <th>Net</th>
+              <th>Seuil</th>
+              <th>Statut</th>
+              <th>Couverture</th>
+              <th>Fournisseur</th>
+              <th>Valeur annuelle</th>
+              <th>EOQ</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="articlesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="processus">
+      <h2>Processus — AS-IS et TO-BE</h2>
+      <div class="subtitle">
+        Représentation simple, lisible et démontrable du processus de réapprovisionnement,
+        avec swimlanes minimales : <strong>Magasinier</strong>, <strong>Système</strong>,
+        <strong>Acheteur</strong>.
+      </div>
+
+      <div class="lane-board">
+        <div class="lane-group">
+          <h3 class="lane-title">AS-IS — Processus actuel simplifié</h3>
+
+          <div class="swimlane-grid">
+            <div class="actor">Magasinier</div>
+            <div class="flow">
+              <div class="step">Observe un manque de stock</div>
+              <div class="arrow">→</div>
+              <div class="step">Vérifie manuellement les quantités</div>
+              <div class="arrow">→</div>
+              <div class="step">Informe l’acheteur par courriel / verbalement</div>
+            </div>
+          </div>
+
+          <div class="swimlane-grid" style="margin-top:10px;">
+            <div class="actor">Système</div>
+            <div class="flow">
+              <div class="step">Peu ou pas d’alerte automatique</div>
+              <div class="arrow">→</div>
+              <div class="step decision">Décision de commande non standardisée</div>
+            </div>
+          </div>
+
+          <div class="swimlane-grid" style="margin-top:10px;">
+            <div class="actor">Acheteur</div>
+            <div class="flow">
+              <div class="step">Analyse la demande reçue</div>
+              <div class="arrow">→</div>
+              <div class="step">Crée la commande manuellement</div>
+              <div class="arrow">→</div>
+              <div class="step">Suit la commande séparément</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lane-group">
+          <h3 class="lane-title">TO-BE — Processus cible avec BNMP</h3>
+
+          <div class="swimlane-grid">
+            <div class="actor">Magasinier</div>
+            <div class="flow">
+              <div class="step">Ajoute / met à jour un article</div>
+              <div class="arrow">→</div>
+              <div class="step">Consulte le net et le statut</div>
+            </div>
+          </div>
+
+          <div class="swimlane-grid" style="margin-top:10px;">
+            <div class="actor">Système</div>
+            <div class="flow">
+              <div class="step">Calcule Net = stock + transit − réservé</div>
+              <div class="arrow">→</div>
+              <div class="step decision">Net &lt; seuil_min ?</div>
+              <div class="arrow">→</div>
+              <div class="step">Génère un message “Demande achat”</div>
+              <div class="arrow">→</div>
+              <div class="step">Suggère une quantité</div>
+            </div>
+          </div>
+
+          <div class="swimlane-grid" style="margin-top:10px;">
+            <div class="actor">Acheteur</div>
+            <div class="flow">
+              <div class="step">Consulte les messages BNMP</div>
+              <div class="arrow">→</div>
+              <div class="step">Convertit le message en PO</div>
+              <div class="arrow">→</div>
+              <div class="step decision">Garde-fous : doublon / surcommande</div>
+              <div class="arrow">→</div>
+              <div class="step">Suit le statut de la PO</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="trs">
+      <h2>TRS pédagogique</h2>
+      <div class="subtitle">
+        Module simple pour calculer la disponibilité, la performance, la qualité et le TRS,
+        avec interprétation automatique du principal point faible.
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Entrées TRS</h3>
+          <div class="form-grid">
+            <div>
+              <label for="tempsPlanifie">Temps planifié (h)</label>
+              <input id="tempsPlanifie" type="number" step="0.01" value="8" />
+            </div>
+            <div>
+              <label for="arrets">Arrêts (h)</label>
+              <input id="arrets" type="number" step="0.01" value="1" />
+            </div>
+            <div>
+              <label for="cadenceTheo">Cadence théorique / h</label>
+              <input id="cadenceTheo" type="number" step="0.01" value="120" />
+            </div>
+            <div>
+              <label for="qteTotale">Quantité totale</label>
+              <input id="qteTotale" type="number" step="0.01" value="700" />
+            </div>
+            <div>
+              <label for="qteMauvaise">Quantité mauvaise</label>
+              <input id="qteMauvaise" type="number" step="0.01" value="30" />
+            </div>
+          </div>
+          <div class="actions">
+            <button onclick="computeTRS()">Calculer le TRS</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Résultats TRS</h3>
+          <div class="grid grid-2" id="trsCards"></div>
+          <div style="margin-top:14px;">
+            <strong>Interprétation automatique :</strong>
+            <div id="trsInterpretation" class="footer-note">Aucun calcul lancé.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="abc">
+      <h2>Segmentation ABC + EOQ (Wilson)</h2>
+      <div class="subtitle">
+        Classement basé sur la <strong>valeur annuelle = coût_unitaire × demande_annuelle</strong>,
+        puis contribution cumulée pour déterminer les classes A / B / C.
+        L’EOQ est calculé selon : <strong>EOQ = √(2DS/H)</strong>.
+      </div>
+
+      <div class="legend">
+        <span>A ≈ premiers 80 % cumulés</span>
+        <span>B ≈ jusqu’à 95 % cumulés</span>
+        <span>C = solde</span>
+      </div>
+
+      <div class="table-wrap" style="margin-top:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Rang</th>
+              <th>SKU</th>
+              <th>Fournisseur</th>
+              <th>Coût unitaire</th>
+              <th>Demande annuelle</th>
+              <th>Valeur annuelle</th>
+              <th>% contribution</th>
+              <th>% cumulé</th>
+              <th>Classe ABC</th>
+              <th>EOQ</th>
+            </tr>
+          </thead>
+          <tbody id="abcBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="achats">
+      <h2>Achats / Approvisionnement</h2>
+      <div class="subtitle">
+        Le module présente les messages BNMP, la conversion en PO et les garde-fous visibles :
+        <strong>anti-doublon</strong> et <strong>anti-surcommande</strong>.
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Messages BNMP</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>SKU</th>
+                  <th>Net</th>
+                  <th>Seuil</th>
+                  <th>Qté suggérée</th>
+                  <th>Statut</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="messagesBody"></tbody>
+            </table>
+          </div>
+          <p class="footer-note">
+            Règle : un message est généré automatiquement quand le net d’un article devient inférieur au seuil minimal.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Bon de commande (PO)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PO</th>
+                  <th>SKU</th>
+                  <th>Fournisseur</th>
+                  <th>Quantité</th>
+                  <th>Date</th>
+                  <th>Statut</th>
+                  <th>Détail</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="poBody"></tbody>
+            </table>
+          </div>
+          <p class="footer-note">
+            Garde-fous visibles :
+            1) anti-doublon : impossible de recréer une PO ouverte pour le même SKU,
+            2) anti-surcommande : alerte si la quantité suggérée dépasse un seuil logique.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="journal">
+      <h2>Journal / Traçabilité</h2>
+      <div class="subtitle">
+        Historique minimal des actions pour montrer la traçabilité : date, action, SKU / PO, module, détail.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Action</th>
+              <th>Référence</th>
+              <th>Module</th>
+              <th>Détail</th>
+            </tr>
+          </thead>
+          <tbody id="journalBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const APP_VERSION = "ACAD-1.0.0";
+    const USER_NAME = "Utilisateur démo";
+
+    let articles = [];
+    let purchaseOrders = [];
+    let journal = [];
+    let editingSku = null;
+    let poCounter = 1;
+
+    function todayString() {
+      const d = new Date();
+      return d.toLocaleDateString("fr-CA");
+    }
+
+    function timestampString() {
+      return new Date().toLocaleString("fr-CA");
+    }
+
+    function toNum(v) {
+      const n = parseFloat(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function round2(v) {
+      return Math.round((v + Number.EPSILON) * 100) / 100;
+    }
+
+    function safeDiv(a, b) {
+      return b === 0 ? 0 : a / b;
+    }
+
+    function computeNet(article) {
+      return round2(toNum(article.stockPhysique) + toNum(article.transit) - toNum(article.reserve));
+    }
+
+    function computeStatus(article) {
+      return computeNet(article) < toNum(article.seuilMin) ? "À commander" : "OK";
+    }
+
+    function computeCoverage(article) {
+      const net = computeNet(article);
+      const cj = toNum(article.consoJour);
+      if (cj <= 0) return 0;
+      return round2(net / cj);
+    }
+
+    function computeAnnualValue(article) {
+      return round2(toNum(article.coutUnitaire) * toNum(article.demandeAnnuelle));
+    }
+
+    function computeEOQ(article) {
+      const D = toNum(article.demandeAnnuelle);
+      const S = toNum(article.coutCommande);
+      const H = toNum(article.coutPossession);
+      if (D <= 0 || S <= 0 || H <= 0) return 0;
+      return round2(Math.sqrt((2 * D * S) / H));
+    }
+
+    function suggestedQty(article) {
+      const net = computeNet(article);
+      const seuil = toNum(article.seuilMin);
+      const marge = toNum(article.margeSecurite);
+      const qty = Math.max(0, seuil - net + marge);
+      return round2(qty);
+    }
+
+    function openPOExistsForSku(sku) {
+      return purchaseOrders.some(po => po.sku === sku && ["Brouillon","Ouverte"].includes(po.statut));
+    }
+
+    function logicalOverOrderThreshold(article) {
+      const eoq = computeEOQ(article);
+      const seuil = toNum(article.seuilMin);
+      const demand = toNum(article.demandeAnnuelle);
+      const fallback = Math.max(seuil * 2, demand * 0.5, 20);
+      return eoq > 0 ? Math.max(eoq * 1.5, fallback) : fallback;
+    }
+
+    function getMessages() {
+      return articles
+        .filter(a => computeStatus(a) === "À commander")
+        .map(a => ({
+          id: "MSG-" + a.sku,
+          sku: a.sku,
+          net: computeNet(a),
+          seuil: toNum(a.seuilMin),
+          qty: suggestedQty(a),
+          date: todayString(),
+          statut: "Brouillon",
+          fournisseur: a.fournisseur
+        }));
+    }
+
+    function logAction(action, reference, module, detail) {
+      journal.unshift({
+        date: timestampString(),
+        action,
+        reference,
+        module,
+        detail
+      });
+      if (journal.length > 200) journal = journal.slice(0, 200);
+    }
+
+    function getArticleBySku(sku) {
+      return articles.find(a => a.sku === sku);
+    }
+
+    function statusBadge(text) {
+      if (text === "OK") return `<span class="status status-ok">OK</span>`;
+      if (text === "À commander") return `<span class="status status-warn">À commander</span>`;
+      if (text === "Brouillon") return `<span class="status status-info">Brouillon</span>`;
+      if (text === "Ouverte") return `<span class="status status-warn">Ouverte</span>`;
+      if (text === "Reçue") return `<span class="status status-ok">Reçue</span>`;
+      if (text === "Bloquée") return `<span class="status status-danger">Bloquée</span>`;
+      return `<span class="status status-info">${text}</span>`;
+    }
+
+    function seedDemoData(silent = false) {
+      articles = [
+        {
+          sku:"SKU-1001",
+          stockPhysique:40,
+          transit:10,
+          reserve:12,
+          seuilMin:25,
+          coutUnitaire:35,
+          demandeAnnuelle:900,
+          consoJour:4,
+          fournisseur:"Alpha Industriel",
+          coutCommande:120,
+          coutPossession:8,
+          margeSecurite:5
+        },
+        {
+          sku:"SKU-1002",
+          stockPhysique:8,
+          transit:0,
+          reserve:10,
+          seuilMin:12,
+          coutUnitaire:120,
+          demandeAnnuelle:240,
+          consoJour:2,
+          fournisseur:"Beta Supply",
+          coutCommande:150,
+          coutPossession:15,
+          margeSecurite:4
+        },
+        {
+          sku:"SKU-1003",
+          stockPhysique:100,
+          transit:0,
+          reserve:20,
+          seuilMin:30,
+          coutUnitaire:8,
+          demandeAnnuelle:2500,
+          consoJour:12,
+          fournisseur:"Gamma Logistique",
+          coutCommande:60,
+          coutPossession:3,
+          margeSecurite:10
+        },
+        {
+          sku:"SKU-1004",
+          stockPhysique:4,
+          transit:2,
+          reserve:9,
+          seuilMin:10,
+          coutUnitaire:260,
+          demandeAnnuelle:160,
+          consoJour:1,
+          fournisseur:"Delta Pièces",
+          coutCommande:200,
+          coutPossession:22,
+          margeSecurite:3
+        },
+        {
+          sku:"SKU-1005",
+          stockPhysique:30,
+          transit:12,
+          reserve:5,
+          seuilMin:18,
+          coutUnitaire:55,
+          demandeAnnuelle:500,
+          consoJour:3,
+          fournisseur:"Epsilon Matériel",
+          coutCommande:90,
+          coutPossession:7,
+          margeSecurite:5
+        }
+      ];
+
+      purchaseOrders = [
+        {
+          po:"PO-0001",
+          sku:"SKU-1004",
+          fournisseur:"Delta Pièces",
+          quantite:12,
+          date:todayString(),
+          statut:"Ouverte",
+          detail:"PO existante pour démontrer l’anti-doublon."
+        }
+      ];
+
+      journal = [
+        {
+          date: timestampString(),
+          action:"Initialisation démo",
+          reference:"Système",
+          module:"Initialisation",
+          detail:"Chargement des données de démonstration."
+        },
+        {
+          date: timestampString(),
+          action:"PO démo chargée",
+          reference:"PO-0001",
+          module:"Achats",
+          detail:"PO ouverte existante pour le SKU-1004."
+        }
+      ];
+
+      poCounter = 2;
+      editingSku = null;
+      document.getElementById("articleForm").reset();
+      document.getElementById("margeSecurite").value = 5;
+      computeTRS();
+      renderAll();
+
+      if (!silent) {
+        logAction("Régénération démo", "Système", "Initialisation", "Les données démo ont été rechargées.");
+        renderJournal();
+      }
+    }
+
+    function resetDemoData() {
+      if (!confirm("Régénérer les données démo ? Les modifications actuelles seront remplacées.")) return;
+      seedDemoData();
+    }
+
+    function seedMessagesFromBNMP() {
+      logAction("Recalcul BNMP", "Tous les SKU", "BNMP", "Recalcul manuel du net, du statut et des messages.");
+      renderAll();
+    }
+
+    function renderAll() {
+      document.getElementById("buildInfo").textContent = "Build : " + APP_VERSION;
+      renderArticles();
+      renderDashboard();
+      renderABC();
+      renderMessages();
+      renderPOs();
+      renderJournal();
+    }
+
+    function renderArticles() {
+      const body = document.getElementById("articlesBody");
+      const rows = articles.map(article => {
+        const net = computeNet(article);
+        const status = computeStatus(article);
+        const coverage = computeCoverage(article);
+        const annual = computeAnnualValue(article);
+        const eoq = computeEOQ(article);
+
+        return `
+          <tr>
+            <td><strong>${article.sku}</strong></td>
+            <td class="num">${round2(article.stockPhysique)}</td>
+            <td class="num">${round2(article.transit)}</td>
+            <td class="num">${round2(article.reserve)}</td>
+            <td class="num"><strong>${net}</strong></td>
+            <td class="num">${round2(article.seuilMin)}</td>
+            <td>${statusBadge(status)}</td>
+            <td class="num">${coverage} j</td>
+            <td>${article.fournisseur}</td>
+            <td class="num">${annual.toLocaleString("fr-CA")} $</td>
+            <td class="num">${eoq}</td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="small secondary" onclick="editArticle('${article.sku}')">Modifier</button>
+                <button class="small danger" onclick="deleteArticle('${article.sku}')">Supprimer</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      body.innerHTML = rows || `<tr><td colspan="12" class="empty">Aucun article.</td></tr>`;
+    }
+
+    function renderDashboard() {
+      const messages = getMessages();
+      const ruptureCount = articles.filter(a => computeNet(a) < 0).length;
+      const serviceRate = articles.length
+        ? round2((articles.filter(a => computeNet(a) >= toNum(a.seuilMin)).length / articles.length) * 100)
+        : 0;
+      const avgCoverage = articles.length
+        ? round2(articles.reduce((sum, a) => sum + computeCoverage(a), 0) / articles.length)
+        : 0;
+      const openPOCount = purchaseOrders.filter(po => ["Brouillon","Ouverte"].includes(po.statut)).length;
+
+      const cards = [
+        { label:"Ruptures", value: ruptureCount, hint:"Nombre d’articles avec Net < 0" },
+        { label:"Couverture moyenne", value: avgCoverage + " j", hint:"Net / consommation journalière" },
+        { label:"Taux service interne", value: serviceRate + " %", hint:"% SKU avec Net ≥ seuil_min" },
+        { label:"PO ouvertes", value: openPOCount, hint:"Brouillon / Ouverte" }
+      ];
+
+      document.getElementById("kpiCards").innerHTML = cards.map(card => `
+        <div class="card">
+          <div class="metric">
+            <span class="label">${card.label}</span>
+            <span class="value">${card.value}</span>
+            <small>${card.hint}</small>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("dashMessages").textContent = messages.length;
+      document.getElementById("dashOpenPO").textContent = openPOCount;
+      document.getElementById("dashNeedOrder").textContent = articles.filter(a => computeStatus(a) === "À commander").length;
+      document.getElementById("dashNegativeNet").textContent = ruptureCount;
+
+      const alertRows = messages.map(m => `
+        <tr>
+          <td><strong>${m.sku}</strong></td>
+          <td class="num">${m.net}</td>
+          <td class="num">${m.seuil}</td>
+          <td>${statusBadge("À commander")}</td>
+          <td class="num">${m.qty}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("dashboardAlertsBody").innerHTML =
+        alertRows || `<tr><td colspan="5" class="empty">Aucune alerte BNMP.</td></tr>`;
+    }
+
+    function renderMessages() {
+      const messages = getMessages();
+      const body = document.getElementById("messagesBody");
+
+      body.innerHTML = messages.map(msg => {
+        const article = getArticleBySku(msg.sku);
+        const hasOpenPO = openPOExistsForSku(msg.sku);
+        return `
+          <tr>
+            <td>${msg.date}</td>
+            <td><strong>${msg.sku}</strong></td>
+            <td class="num">${msg.net}</td>
+            <td class="num">${msg.seuil}</td>
+            <td class="num">${msg.qty}</td>
+            <td>${statusBadge(msg.statut)}</td>
+            <td>
+              <button class="small ${hasOpenPO ? 'secondary' : 'success'}"
+                onclick="convertMessageToPO('${msg.sku}')">
+                Convertir en PO
+              </button>
+              <div class="muted" style="margin-top:6px; font-size:12px;">
+                Fournisseur : ${article ? article.fournisseur : "-"}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" class="empty">Aucun message BNMP actif.</td></tr>`;
+    }
+
+    function convertMessageToPO(sku) {
+      const article = getArticleBySku(sku);
+      if (!article) {
+        alert("Article introuvable.");
+        return;
+      }
+
+      if (openPOExistsForSku(sku)) {
+        alert("Garde-fou anti-doublon : une PO ouverte existe déjà pour ce SKU.");
+        logAction("PO bloquée", sku, "Achats", "Anti-doublon : une PO ouverte existe déjà.");
+        renderAll();
+        return;
+      }
+
+      const qty = suggestedQty(article);
+      const threshold = logicalOverOrderThreshold(article);
+
+      if (qty > threshold) {
+        alert(
+          "Garde-fou anti-surcommande : la quantité suggérée (" + qty +
+          ") dépasse le seuil logique (" + round2(threshold) + ")."
+        );
+        logAction("PO bloquée", sku, "Achats", "Anti-surcommande : quantité suggérée supérieure au seuil logique.");
+        renderAll();
+        return;
+      }
+
+      const poNumber = "PO-" + String(poCounter).padStart(4, "0");
+      poCounter += 1;
+
+      purchaseOrders.push({
+        po: poNumber,
+        sku: article.sku,
+        fournisseur: article.fournisseur,
+        quantite: qty,
+        date: todayString(),
+        statut: "Brouillon",
+        detail: "PO créée à partir du message BNMP."
+      });
+
+      logAction("Conversion message → PO", poNumber, "Achats",
+        `SKU ${sku}, quantité ${qty}, fournisseur ${article.fournisseur}.`);
+      renderAll();
+    }
+
+    function updatePOStatus(poNumber) {
+      const po = purchaseOrders.find(p => p.po === poNumber);
+      if (!po) return;
+
+      const next = po.statut === "Brouillon" ? "Ouverte"
+                 : po.statut === "Ouverte" ? "Reçue"
+                 : "Reçue";
+
+      if (po.statut === next) return;
+
+      po.statut = next;
+      logAction("Mise à jour PO", po.po, "Achats", `Statut changé à ${next}.`);
+      renderAll();
+    }
+
+    function renderPOs() {
+      const body = document.getElementById("poBody");
+      body.innerHTML = purchaseOrders.map(po => `
+        <tr>
+          <td><strong>${po.po}</strong></td>
+          <td>${po.sku}</td>
+          <td>${po.fournisseur}</td>
+          <td class="num">${po.quantite}</td>
+          <td>${po.date}</td>
+          <td>${statusBadge(po.statut)}</td>
+          <td>${po.detail}</td>
+          <td>
+            <button class="small secondary" onclick="updatePOStatus('${po.po}')">
+              Avancer statut
+            </button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="empty">Aucune PO.</td></tr>`;
+    }
+
+    function renderJournal() {
+      const body = document.getElementById("journalBody");
+      body.innerHTML = journal.map(entry => `
+        <tr>
+          <td>${entry.date}</td>
+          <td><strong>${entry.action}</strong></td>
+          <td>${entry.reference}</td>
+          <td>${entry.module}</td>
+          <td>${entry.detail}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="empty">Aucune entrée de journal.</td></tr>`;
+    }
+
+    function renderABC() {
+      const data = articles.map(a => ({
+        ...a,
+        annualValue: computeAnnualValue(a),
+        eoq: computeEOQ(a)
+      })).sort((a,b) => b.annualValue - a.annualValue);
+
+      const totalAnnual = data.reduce((sum, a) => sum + a.annualValue, 0);
+      let cumulative = 0;
+
+      const rows = data.map((a, index) => {
+        const contribution = totalAnnual > 0 ? (a.annualValue / totalAnnual) * 100 : 0;
+        cumulative += contribution;
+        const cum = round2(cumulative);
+
+        let abc = "C";
+        if (cum <= 80) abc = "A";
+        else if (cum <= 95) abc = "B";
+
+        return `
+          <tr>
+            <td>${index + 1}</td>
+            <td><strong>${a.sku}</strong></td>
+            <td>${a.fournisseur}</td>
+            <td class="num">${round2(a.coutUnitaire)}</td>
+            <td class="num">${round2(a.demandeAnnuelle)}</td>
+            <td class="num">${a.annualValue.toLocaleString("fr-CA")} $</td>
+            <td class="num">${round2(contribution)} %</td>
+            <td class="num">${cum} %</td>
+            <td>${abc === "A" ? '<span class="status status-danger">A</span>' : abc === "B" ? '<span class="status status-warn">B</span>' : '<span class="status status-ok">C</span>'}</td>
+            <td class="num">${a.eoq}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("abcBody").innerHTML =
+        rows || `<tr><td colspan="10" class="empty">Aucune donnée ABC.</td></tr>`;
+    }
+
+    function computeTRS() {
+      const tempsPlanifie = toNum(document.getElementById("tempsPlanifie").value);
+      const arrets = toNum(document.getElementById("arrets").value);
+      const cadenceTheo = toNum(document.getElementById("cadenceTheo").value);
+      const qteTotale = toNum(document.getElementById("qteTotale").value);
+      const qteMauvaise = toNum(document.getElementById("qteMauvaise").value);
+
+      const tempsFonctionnement = Math.max(0, tempsPlanifie - arrets);
+      const disponibilite = tempsPlanifie > 0 ? safeDiv(tempsFonctionnement, tempsPlanifie) : 0;
+      const performance = (cadenceTheo > 0 && tempsFonctionnement > 0)
+        ? safeDiv(qteTotale, cadenceTheo * tempsFonctionnement)
+        : 0;
+      const qteBonne = Math.max(0, qteTotale - qteMauvaise);
+      const qualite = qteTotale > 0 ? safeDiv(qteBonne, qteTotale) : 0;
+      const trs = disponibilite * performance * qualite;
+
+      const cards = [
+        { label:"Disponibilité", value: round2(disponibilite * 100), unit:"%", ratio:disponibilite },
+        { label:"Performance", value: round2(performance * 100), unit:"%", ratio:performance },
+        { label:"Qualité", value: round2(qualite * 100), unit:"%", ratio:qualite },
+        { label:"TRS", value: round2(trs * 100), unit:"%", ratio:trs },
+        { label:"Temps fonctionnement", value: round2(tempsFonctionnement), unit:"h", ratio:Math.min(1, safeDiv(tempsFonctionnement, tempsPlanifie || 1)) },
+        { label:"Quantité bonne", value: round2(qteBonne), unit:"u", ratio:qteTotale > 0 ? qteBonne/qteTotale : 0 }
+      ];
+
+      document.getElementById("trsCards").innerHTML = cards.map(card => `
+        <div class="card">
+          <div class="metric">
+            <span class="label">${card.label}</span>
+            <span class="value">${card.value} ${card.unit}</span>
+          </div>
+          <div class="gauge">
+            <span style="width:${Math.max(0, Math.min(100, round2(card.ratio * 100)))}%"></span>
+          </div>
+        </div>
+      `).join("");
+
+      const factors = [
+        { name:"disponibilité", val:disponibilite },
+        { name:"performance", val:performance },
+        { name:"qualité", val:qualite }
+      ].sort((a,b) => a.val - b.val);
+
+      let interpretation = "Calcul effectué.";
+      if (tempsPlanifie <= 0) {
+        interpretation = "Le temps planifié doit être supérieur à 0.";
+      } else if (qteTotale < qteMauvaise) {
+        interpretation = "La quantité mauvaise ne peut pas dépasser la quantité totale.";
+      } else {
+        const weakest = factors[0];
+        interpretation =
+          `Le principal point faible semble être la ${weakest.name} (${round2(weakest.val * 100)} %). ` +
+          `Lecture rapide : disponibilité = pertes d’arrêts, performance = vitesse réelle vs cadence théorique, ` +
+          `qualité = part de bonnes pièces.`;
+      }
+
+      document.getElementById("trsInterpretation").textContent = interpretation;
+    }
+
+    function editArticle(sku) {
+      const a = getArticleBySku(sku);
+      if (!a) return;
+
+      editingSku = sku;
+      document.getElementById("sku").value = a.sku;
+      document.getElementById("stockPhysique").value = a.stockPhysique;
+      document.getElementById("transit").value = a.transit;
+      document.getElementById("reserve").value = a.reserve;
+      document.getElementById("seuilMin").value = a.seuilMin;
+      document.getElementById("coutUnitaire").value = a.coutUnitaire;
+      document.getElementById("demandeAnnuelle").value = a.demandeAnnuelle;
+      document.getElementById("consoJour").value = a.consoJour;
+      document.getElementById("fournisseur").value = a.fournisseur;
+      document.getElementById("coutCommande").value = a.coutCommande;
+      document.getElementById("coutPossession").value = a.coutPossession;
+      document.getElementById("margeSecurite").value = a.margeSecurite;
+
+      window.location.hash = "#articles";
+    }
+
+    function cancelEdit() {
+      editingSku = null;
+      document.getElementById("articleForm").reset();
+      document.getElementById("margeSecurite").value = 5;
+    }
+
+    function deleteArticle(sku) {
+      if (!confirm("Supprimer l’article " + sku + " ?")) return;
+      articles = articles.filter(a => a.sku !== sku);
+      logAction("Suppression article", sku, "Articles", "Article supprimé.");
+      if (editingSku === sku) cancelEdit();
+      renderAll();
+    }
+
+    document.getElementById("articleForm").addEventListener("submit", function(e){
+      e.preventDefault();
+
+      const newArticle = {
+        sku: document.getElementById("sku").value.trim(),
+        stockPhysique: toNum(document.getElementById("stockPhysique").value),
+        transit: toNum(document.getElementById("transit").value),
+        reserve: toNum(document.getElementById("reserve").value),
+        seuilMin: toNum(document.getElementById("seuilMin").value),
+        coutUnitaire: toNum(document.getElementById("coutUnitaire").value),
+        demandeAnnuelle: toNum(document.getElementById("demandeAnnuelle").value),
+        consoJour: toNum(document.getElementById("consoJour").value),
+        fournisseur: document.getElementById("fournisseur").value.trim(),
+        coutCommande: toNum(document.getElementById("coutCommande").value),
+        coutPossession: toNum(document.getElementById("coutPossession").value),
+        margeSecurite: toNum(document.getElementById("margeSecurite").value)
+      };
+
+      if (!newArticle.sku) {
+        alert("Le SKU est obligatoire.");
+        return;
+      }
+
+      if (!editingSku && articles.some(a => a.sku === newArticle.sku)) {
+        alert("Ce SKU existe déjà.");
+        return;
+      }
+
+      if (editingSku) {
+        const index = articles.findIndex(a => a.sku === editingSku);
+        if (index >= 0) {
+          articles[index] = newArticle;
+          logAction("Modification article", newArticle.sku, "Articles", "Article modifié.");
+        }
+      } else {
+        articles.push(newArticle);
+        logAction("Ajout article", newArticle.sku, "Articles", "Nouvel article ajouté.");
+      }
+
+      const status = computeStatus(newArticle);
+      if (status === "À commander") {
+        logAction("Message BNMP généré", newArticle.sku, "BNMP",
+          `Net ${computeNet(newArticle)} < seuil ${newArticle.seuilMin}, demande d’achat suggérée ${suggestedQty(newArticle)}.`);
+      }
+
+      cancelEdit();
+      renderAll();
+    });
+
+    seedDemoData(true);
+  </script>
+</body>
+</html>
